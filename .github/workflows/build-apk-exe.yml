@@ -46,22 +46,23 @@ jobs:
           npx cap add android
           npm install -D @capacitor/assets@^3.0.5
           npx capacitor-assets generate --android --iconBackgroundColor '#ffffff'
-          python3 - << 'PY'
-          p = "android/app/src/main/AndroidManifest.xml"
-          with open(p, "r", encoding="utf-8") as f:
-              xml = f.read()
-          perms = '''    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-'''
-          if "BLUETOOTH_CONNECT" not in xml:
-              xml = xml.replace("<application", perms + "\n    <application", 1)
-          with open(p, "w", encoding="utf-8") as f:
-              f.write(xml)
-          PY
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            const perms = [
+              "<uses-permission android:name=\"android.permission.INTERNET\" />",
+              "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH\" android:maxSdkVersion=\"30\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH_ADMIN\" android:maxSdkVersion=\"30\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH_SCAN\" android:usesPermissionFlags=\"neverForLocation\" />"
+            ].join("\n    ");
+            if (!xml.includes("BLUETOOTH_CONNECT")) {
+              xml = xml.replace("<application", perms + "\n    <application");
+              fs.writeFileSync(p, xml, "utf8");
+            }
+          '
           npx cap sync android
           cd android
           chmod +x gradlew
