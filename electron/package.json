@@ -1,0 +1,57 @@
+{
+  "name": "control-t-cb",
+  "version": "1.0.0",
+  "description": "Sistema de Facturación, Inventario, Créditos y Ganancias - Control T CB",
+  "main": "main.js",
+  "author": "Control T CB",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build-win": "electron-builder --win portable nsis --x64"
+  },
+  "build": {
+    "appId": "com.controltcb.app",
+    "productName": "Control T CB",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "icon.png",
+      "icon.ico",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "Control-T-CB-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Control-T-CB-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Control T CB",
+      "artifactName": "Control-T-CB-Instalador.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

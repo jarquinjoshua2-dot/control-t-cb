@@ -1,0 +1,9 @@
+{
+  "appId": "com.controltcb.app",
+  "appName": "Control T CB",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
