@@ -1,0 +1,63 @@
+name: Build Linux App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'index.html', '.github/workflows/build-linux.yml' ]
+
+jobs:
+  build-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Preparar app Electron para Linux
+        run: |
+          mkdir -p linux-app
+          cp index.html linux-app/index.html
+          cat << 'EOF' > linux-app/main.js
+          const { app, BrowserWindow } = require('electron');
+          const path = require('path');
+          app.whenReady().then(() => {
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 800,
+              title: 'Control T CB',
+              autoHideMenuBar: true,
+              webPreferences: { contextIsolation: true }
+            });
+            win.loadFile(path.join(__dirname, 'index.html'));
+          });
+          app.on('window-all-closed', () => app.quit());
+          EOF
+          cat << 'EOF' > linux-app/package.json
+          {
+            "name": "control-t-cb",
+            "version": "1.0.0",
+            "main": "main.js",
+            "build": {
+              "appId": "com.controltcb.app",
+              "productName": "Control T CB",
+              "linux": { "target": ["AppImage", "deb"], "category": "Office" }
+            }
+          }
+          EOF
+
+      - name: Instalar dependencias y compilar
+        working-directory: linux-app
+        run: |
+          npm install --save-dev electron electron-builder
+          npx electron-builder --linux
+
+      - name: Subir instaladores Ubuntu
+        uses: actions/upload-artifact@v4
+        with:
+          name: Control-T-CB-Ubuntu
+          path: |
+            linux-app/dist/*.AppImage
+            linux-app/dist/*.deb
