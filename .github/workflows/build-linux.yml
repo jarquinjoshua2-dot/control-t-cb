@@ -20,39 +20,37 @@ jobs:
         run: |
           mkdir -p linux-app
           cp index.html linux-app/index.html
-          cat << 'EOF' > linux-app/main.js
-          const { app, BrowserWindow } = require('electron');
-          const path = require('path');
-          app.whenReady().then(() => {
-            const win = new BrowserWindow({
-              width: 1280,
-              height: 800,
-              title: 'Control T CB',
-              autoHideMenuBar: true,
-              webPreferences: { contextIsolation: true }
-            });
-            win.loadFile(path.join(__dirname, 'index.html'));
-          });
-          app.on('window-all-closed', () => app.quit());
-          EOF
-          cat << 'EOF' > linux-app/package.json
-          {
-            "name": "control-t-cb",
-            "version": "1.0.0",
-            "main": "main.js",
-            "build": {
-              "appId": "com.controltcb.app",
-              "productName": "Control T CB",
-              "linux": { "target": ["AppImage", "deb"], "category": "Office" }
-            }
-          }
-          EOF
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync('linux-app/main.js',
+              'const { app, BrowserWindow } = require(\"electron\");\n' +
+              'const path = require(\"path\");\n' +
+              'app.whenReady().then(() => {\n' +
+              '  const win = new BrowserWindow({ width: 1280, height: 800, title: \"Control T CB\", autoHideMenuBar: true, webPreferences: { contextIsolation: true } });\n' +
+              '  win.loadFile(path.join(__dirname, \"index.html\"));\n' +
+              '});\n' +
+              'app.on(\"window-all-closed\", () => app.quit());\n'
+            );
+            fs.writeFileSync('linux-app/package.json', JSON.stringify({
+              name: 'control-t-cb',
+              version: '1.0.0',
+              description: 'Sistema de facturacion e inventario Control T CB',
+              author: 'Control T CB <soporte@controltcb.local>',
+              homepage: 'https://github.com/jarquinjoshua2-dot/control-t-cb',
+              main: 'main.js',
+              build: {
+                appId: 'com.controltcb.app',
+                productName: 'Control T CB',
+                linux: { target: ['AppImage', 'deb'], category: 'Office' }
+              }
+            }, null, 2));
+          "
 
       - name: Instalar dependencias y compilar
         working-directory: linux-app
         run: |
           npm install --save-dev electron electron-builder
-          npx electron-builder --linux
+          npx electron-builder --linux --publish never
 
       - name: Subir instaladores Ubuntu
         uses: actions/upload-artifact@v4
