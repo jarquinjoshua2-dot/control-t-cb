@@ -20,13 +20,14 @@ jobs:
         run: |
           mkdir -p linux-app
           cp index.html linux-app/index.html
+          cp icon-512.png linux-app/icon.png
           node -e "
             const fs = require('fs');
             fs.writeFileSync('linux-app/main.js',
               'const { app, BrowserWindow } = require(\"electron\");\n' +
               'const path = require(\"path\");\n' +
               'app.whenReady().then(() => {\n' +
-              '  const win = new BrowserWindow({ width: 1280, height: 800, title: \"Control T CB\", autoHideMenuBar: true, webPreferences: { contextIsolation: true } });\n' +
+              '  const win = new BrowserWindow({ width: 1280, height: 800, title: \"Control T CB\", icon: path.join(__dirname, \"icon.png\"), autoHideMenuBar: true, webPreferences: { contextIsolation: true } });\n' +
               '  win.loadFile(path.join(__dirname, \"index.html\"));\n' +
               '});\n' +
               'app.on(\"window-all-closed\", () => app.quit());\n'
@@ -41,7 +42,7 @@ jobs:
               build: {
                 appId: 'com.controltcb.app',
                 productName: 'Control T CB',
-                linux: { target: ['AppImage', 'deb'], category: 'Office' }
+                linux: { target: ['AppImage', 'deb'], category: 'Office', icon: 'icon.png' }
               }
             }, null, 2));
           "
